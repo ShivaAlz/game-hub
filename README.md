@@ -2,7 +2,9 @@
 
 Discover, search and save video games. Game data comes from the [RAWG Video Games Database](https://rawg.io/apidocs).
 
-**Live site:** https://game-hub-test-opal.vercel.app
+**Live site:** https://shiva-game-hub.vercel.app
+
+![Game Hub screenshot](docs/screenshot.png)
 
 ## Features
 
@@ -29,8 +31,8 @@ Discover, search and save video games. Game data comes from the [RAWG Video Game
 You need [Node.js](https://nodejs.org) 18 or newer.
 
 ```bash
-git clone https://github.com/ShivaAlz/game-hub-test.git
-cd game-hub-test
+git clone https://github.com/ShivaAlz/game-hub.git
+cd game-hub
 npm install
 npm run dev
 ```
