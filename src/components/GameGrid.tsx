@@ -1,9 +1,8 @@
-import useGames, { Platform } from "../hooks/useGames";
-import { SimpleGrid, Text } from "@chakra-ui/react";
+import useGames from "../hooks/useGames";
+import { Box, Button, SimpleGrid, Text } from "@chakra-ui/react";
 import GameCard from "./GameCard";
 import GameCardSkeleton from "./GameCardSkeleton";
 import GameCardContainer from "./GameCardContainer";
-import { Genre } from "../hooks/useGenres";
 import { GameQuery } from "../App";
 
 interface Props {
@@ -11,30 +10,47 @@ interface Props {
 }
 
 const GameGrid = ({ gameQuery }: Props) => {
-  const { data, errors, isLoading } = useGames(gameQuery); //selectedGenre,selectedPlatform);
-  const skeletons = [1, 2, 3, 4, 5, 6];
+  const { data, errors, isLoading, hasMore, loadMore, page } =
+    useGames(gameQuery);
+  const skeletons = [1, 2, 3, 4, 5, 6, 7, 8];
 
   return (
-    <>
-      {errors && <Text>{errors}</Text>}
-      <SimpleGrid
-        columns={{ sm: 1, md: 2, lg: 3, xl: 4 }}
-        padding={"10px"}
-        spacing={6}
-      >
-        {isLoading &&
-          skeletons.map((skeleton) => (
-            <GameCardContainer key={skeleton}>
-              <GameCardSkeleton key={skeleton} />
-            </GameCardContainer>
-          ))}
+    <Box padding="10px">
+      {errors && <Text color="red.400">{errors}</Text>}
+      <SimpleGrid columns={{ sm: 1, md: 2, lg: 3, xl: 4 }} spacing={6}>
         {data.map((game) => (
           <GameCardContainer key={game.id}>
-            <GameCard key={game.id} game={game} />
+            <GameCard game={game} />
           </GameCardContainer>
         ))}
+        {isLoading &&
+          page === 1 &&
+          skeletons.map((skeleton) => (
+            <GameCardContainer key={skeleton}>
+              <GameCardSkeleton />
+            </GameCardContainer>
+          ))}
       </SimpleGrid>
-    </>
+      {!isLoading && !errors && data.length === 0 && (
+        <Text marginY={10} textAlign="center" color="gray.500">
+          No games found. Try another search or filter.
+        </Text>
+      )}
+      {hasMore && (
+        <Box textAlign="center" marginY={8}>
+          <Button
+            onClick={loadMore}
+            isLoading={isLoading && page > 1}
+            loadingText="Loading..."
+            colorScheme="purple"
+            size="lg"
+            borderRadius="full"
+          >
+            Load more games
+          </Button>
+        </Box>
+      )}
+    </Box>
   );
 };
 

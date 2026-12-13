@@ -1,13 +1,12 @@
-import { Box, Flex, Grid, GridItem, HStack, Show } from "@chakra-ui/react";
-import Navbar from "./components/Navbar";
-import GameGrid from "./components/GameGrid";
-import GenreList from "./components/GenreList";
+import { Box } from "@chakra-ui/react";
 import { useState } from "react";
+import { Route, Routes, useNavigate } from "react-router-dom";
+import Navbar from "./components/Navbar";
 import { Genre } from "./hooks/useGenres";
-import { PlatformSelector } from "./components/PlatformSelector";
 import { Platform } from "./hooks/useGames";
-import SortSelector from "./components/SortSelector";
-import GameHeading from "./components/GameHeading";
+import HomePage from "./pages/HomePage";
+import GameDetailPage from "./pages/GameDetailPage";
+import FavoritesPage from "./pages/FavoritesPage";
 
 export interface GameQuery {
   genre: Genre | null;
@@ -18,56 +17,34 @@ export interface GameQuery {
 
 function App() {
   const [gameQuery, setGameQuery] = useState<GameQuery>({} as GameQuery);
+  const navigate = useNavigate();
 
   return (
-    <Grid
-      templateAreas={{
-        base: `"nav" "main"`, //mobile
-        lg: `"nav nav" "aside main"`, //large devices )wider than 1024
-      }}
-      templateColumns={{
-        base: "1fr", //our column streches and takes all available space
-        lg: "200px 1fr",
-      }}
-    >
-      <GridItem area="nav">
-        <Navbar
-          onSearch={(searchText) => setGameQuery({ ...gameQuery, searchText })}
+    <Box>
+      <Navbar
+        onSearch={(searchText) => {
+          setGameQuery({ ...gameQuery, searchText });
+          navigate("/"); // searching from another page goes back to the list
+        }}
+        onHome={() => setGameQuery({} as GameQuery)}
+      />
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <HomePage gameQuery={gameQuery} onChange={setGameQuery} />
+          }
         />
-      </GridItem>
-      <Show above="lg">
-        {/*only show on large screens*/}
-        <GridItem area="aside" paddingX={5}>
-          <GenreList
-            onSelectedGenre={(genre) => setGameQuery({ ...gameQuery, genre })}
-            selectedGenre={gameQuery.genre}
-          />
-        </GridItem>
-      </Show>
-      <GridItem area="main">
-        <Box paddingLeft={2}>
-          <GameHeading gameQuery={gameQuery} />
-          <Flex marginBottom={5}>
-            <Box marginRight={5}>
-              <PlatformSelector
-                onSelectPlatform={(platform) =>
-                  setGameQuery({ ...gameQuery, platform })
-                }
-                selectedPlatform={gameQuery.platform}
-              />
-            </Box>
-
-            <SortSelector
-              sortOrder={gameQuery.sortOrder}
-              onSelectSortOrder={(sortOrder) =>
-                setGameQuery({ ...gameQuery, sortOrder })
-              }
-            />
-          </Flex>
-        </Box>
-        <GameGrid gameQuery={gameQuery} />
-      </GridItem>
-    </Grid>
+        <Route path="/games/:slug" element={<GameDetailPage />} />
+        <Route path="/favorites" element={<FavoritesPage />} />
+        <Route
+          path="*"
+          element={
+            <HomePage gameQuery={gameQuery} onChange={setGameQuery} />
+          }
+        />
+      </Routes>
+    </Box>
   );
 }
 
